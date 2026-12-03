@@ -1,8 +1,8 @@
 /* Calendarul de Advent al lui Bubu — the Christmas tree and its ornaments.
    Everything is drawn in stage pixels (1600×900): the tree stands in the middle,
    from the star (y ≈ 10) down to the floor (y = 860), almost as wide as the screen.
-   Every day has an ornament: a glass ball (globe) or a candy in a twisted
-   wrapper (salon/bomboană), with the number of the day on it.
+   Every day has an ornament: a glass ball, drop, star, bell, oval or heart,
+   or a candy in a twisted wrapper (salon/bomboană), with the number of the day on it.
    Where the ornaments hang, their kind and colour are the same every time for
    the same number of days (a seeded random), so the tree looks the same each morning. */
 
@@ -145,6 +145,27 @@ const Tree = (() => {
     ['#ff5d8f', '#a8264f'], ['#ffb703', '#a86a00'], ['#8e5cf0', '#4f2aa3'],
   ];
 
+  const KINDS = ['candy', 'globe', 'drop', 'star', 'candy', 'bell', 'oval', 'heart'];
+
+  /* the glass shapes, in the 120×120 drawing: outline, where the string ends,
+     the number (y, size) and the shine; all of them split at y = 68 when they open */
+  const SHAPES = {
+    drop: { d: 'M60,22 C70,40 95,58 95,82 A35,35 0 0 1 25,82 C25,58 50,40 60,22 Z', loop: 17, ny: 96, ns: 40, shine: [46, 72] },
+    star: { d: starPath(60, 72, 52, 28), loop: 15, ny: 85, ns: 32, shine: [44, 58] },
+    bell: { d: 'M60,30 C80,30 86,52 86,78 C86,90 92,96 100,100 L20,100 C28,96 34,90 34,78 C34,52 40,30 60,30 Z', loop: 24, ny: 84, ns: 36, shine: [46, 52], clapper: true },
+    oval: { d: 'M60,24 C78,24 90,46 90,72 C90,98 78,118 60,118 C42,118 30,98 30,72 C30,46 42,24 60,24 Z', loop: 13, cap: 16, ny: 87, ns: 38, shine: [46, 50], ribs: true },
+    heart: { d: 'M60,108 C20,82 14,60 22,46 C30,32 52,32 60,48 C68,32 90,32 98,46 C106,60 100,82 60,108 Z', loop: 40, ny: 82, ns: 34, shine: [34, 52] },
+  };
+  function starPath(cx, cy, R, r) {
+    let d = '';
+    for (let k = 0; k < 10; k++) {
+      const rr = k % 2 ? r : R;
+      const a = (k * Math.PI) / 5 - Math.PI / 2;
+      d += (k ? ' L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1);
+    }
+    return d + ' Z';
+  }
+
   /* n ornaments (1…25): [{ day, x, y, kind, color }], x/y = centre of the ball */
   function slots(n, order = 'mixed') {
     n = Math.max(1, Math.min(MAX, n));
@@ -180,12 +201,12 @@ const Tree = (() => {
         });
       });
     });
-    // half balls, half candies, mixed
-    const kinds = shuffle(out.map((_, i) => (i % 2 ? 'candy' : 'globe')), r);
+    // all the shapes, mixed (a few more candies, they are the easiest to read)
+    const kinds = shuffle(out.map((_, i) => KINDS[i % KINDS.length]), r);
     let last = -1;
     out.forEach((o, i) => {
       o.kind = kinds[i];
-      const pal = o.kind === 'globe' ? GLOBES : CANDIES;
+      const pal = o.kind === 'candy' ? CANDIES : GLOBES;
       let c = Math.floor(r() * pal.length);
       if (c === last) c = (c + 1) % pal.length;
       last = c;
@@ -206,6 +227,28 @@ const Tree = (() => {
     const id = 'o' + ++uid;
     const [c, dark] = o.color;
     const num = o.day;
+    const shape = SHAPES[o.kind];
+    if (shape) {
+      const [hx, hy] = shape.shine;
+      return `<svg class="art" viewBox="0 0 120 120">
+        <defs><radialGradient id="${id}" cx=".36" cy=".32" r=".8">
+          <stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".2" stop-color="${c}"/><stop offset="1" stop-color="${dark}"/>
+        </radialGradient>
+        <clipPath id="${id}k"><path d="${shape.d}"/></clipPath></defs>
+        <line x1="60" y1="-34" x2="60" y2="${shape.loop - 5}" stroke="#ffd23f" stroke-width="2.5"/>
+        <circle cx="60" cy="${shape.loop}" r="5" fill="none" stroke="#e0b030" stroke-width="3"/>
+        ${shape.clapper ? `<circle cx="60" cy="103" r="8" fill="#ffd23f" stroke="#9a7008" stroke-width="2"/>` : ''}
+        <path d="${shape.d}" fill="url(#${id})" stroke="${dark}" stroke-width="2.5" stroke-linejoin="round"/>
+        <g clip-path="url(#${id}k)">
+          ${shape.ribs ? `<ellipse cx="60" cy="72" rx="14" ry="48" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/><line x1="60" y1="20" x2="60" y2="120" stroke="#fff" stroke-width="3" opacity=".3"/>` : ''}
+          ${o.pattern === 1 ? `<path d="M10,62 L110,62 M10,100 L110,100" stroke="#ffe08a" stroke-width="4" opacity=".8"/>` : ''}
+          ${o.pattern === 2 ? [[38, 50], [82, 52], [36, 96], [84, 98], [60, 112]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff" opacity=".45"/>`).join('') : ''}
+        </g>
+        <ellipse cx="${hx}" cy="${hy}" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-35 ${hx} ${hy})"/>
+        ${shape.cap ? `<rect x="51" y="${shape.cap}" width="18" height="10" rx="3" fill="#ffd23f" stroke="#9a7008" stroke-width="1.5"/>` : ''}
+        <text class="num" x="60" y="${shape.ny}" text-anchor="middle" fill="#fff" stroke="${dark}" stroke-width="7" style="font-size:${num > 9 ? shape.ns : shape.ns + 4}px">${num}</text>
+      </svg>`;
+    }
     if (o.kind === 'globe') {
       const deco = [
         // a wavy band
@@ -246,7 +289,7 @@ const Tree = (() => {
       <ellipse cx="60" cy="68" rx="33" ry="30" fill="url(#${id}p)" stroke="${dark}" stroke-width="3"/>
       <ellipse cx="60" cy="68" rx="33" ry="30" fill="url(#${id}s)"/>
       <ellipse cx="60" cy="69" rx="25" ry="21" fill="#fff" stroke="${dark}" stroke-width="2.5"/>
-      <text class="num" x="60" y="83" text-anchor="middle" fill="${dark}" stroke="#fff" stroke-width="2" font-size="${num > 9 ? 38 : 44}">${num}</text>
+      <text class="num" x="60" y="83" text-anchor="middle" fill="${dark}" stroke="#fff" stroke-width="2" style="font-size:${num > 9 ? 38 : 44}px">${num}</text>
     </svg>`;
   }
 

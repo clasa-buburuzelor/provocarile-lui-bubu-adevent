@@ -448,7 +448,7 @@ const Game = (() => {
     // he taps the ornament: it rings and swings
     body.style.transformOrigin = '50% 95%';
     await anim(body, [{ transform: 'rotate(0deg)' }, { transform: `rotate(${target.side * 22}deg) translateX(${target.side * 16}px)` }], 220, 'ease-out', { fill: 'forwards' });
-    Sound.boop(s.kind === 'globe');
+    Sound.boop(s.kind !== 'candy');
     s.el.classList.remove('swing');
     void s.el.offsetWidth;
     s.el.classList.add('swing');
@@ -460,7 +460,7 @@ const Game = (() => {
     s.el.classList.remove('swing');
 
     // the ornament comes off the tree and flies to the middle, growing
-    bigOrn.className = 'big-orn ' + s.kind;
+    bigOrn.className = 'big-orn ' + (s.kind === 'candy' ? 'candy' : 'glass');
     const svg = Tree.ornamentSvg(s);
     bigP1.innerHTML = svg;
     bigP2.innerHTML = Tree.ornamentSvg(s);
@@ -496,7 +496,7 @@ const Game = (() => {
     } else {
       Sound.crack();
     }
-    const glob = s.kind === 'globe';
+    const glob = s.kind !== 'candy';
     const out1 = glob ? 'translate(-40px, -190px) rotate(-30deg)' : 'translate(-260px, -30px) rotate(-30deg)';
     const out2 = glob ? 'translate(40px, 200px) rotate(24deg)' : 'translate(260px, 30px) rotate(30deg)';
     [bigP1, bigP2].forEach((el) => (el.style.opacity = '0'));

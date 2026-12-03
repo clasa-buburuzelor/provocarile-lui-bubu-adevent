@@ -260,9 +260,9 @@ button:focus-visible { outline: 5px solid #4aa3df; outline-offset: 4px; }
 .big-orn .part { position: absolute; inset: 0; }
 .big-orn .part svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .big-orn .num { font: 800 46px/1 var(--ui); paint-order: stroke; stroke-linejoin: round; }
-/* the two halves (top/bottom for a ball, left/right for a candy) */
-.big-orn.globe .p1 { clip-path: inset(0 0 43.3% 0); }
-.big-orn.globe .p2 { clip-path: inset(56.7% 0 0 0); }
+/* the two halves (top/bottom for the glass ones, left/right for a candy) */
+.big-orn.glass .p1 { clip-path: inset(0 0 43.3% 0); }
+.big-orn.glass .p2 { clip-path: inset(56.7% 0 0 0); }
 .big-orn.candy .p1 { clip-path: inset(0 50% 0 0); }
 .big-orn.candy .p2 { clip-path: inset(0 0 0 50%); }
 .burst {
