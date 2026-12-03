@@ -172,7 +172,7 @@ button:focus-visible { outline: 5px solid #4aa3df; outline-offset: 4px; }
 }
 
 /* ---------- fireplace with stockings (right, behind the tree) ---------- */
-.fireplace { position: absolute; left: 1290px; top: 560px; width: 330px; height: 300px; }
+.fireplace { position: absolute; left: 1268px; top: 560px; width: 330px; height: 300px; transform: scale(.75); transform-origin: 100% 100%; }
 .fireplace > * { position: absolute; }
 .fp-body {
   left: 0; top: 40px; width: 330px; height: 260px; border-radius: 10px 10px 0 0;

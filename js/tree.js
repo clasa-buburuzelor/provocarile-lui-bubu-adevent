@@ -11,7 +11,7 @@ const Tree = (() => {
   const CX = 800;
   const TOP = 92;         // where the outline of the tree starts (the star is above it)
   const BASE = 850;
-  const HALF = 640;       // half of the width at the base: the tree fills the screen
+  const HALF = 520;       // half of the width at the base: the tree fills the height, the fireplace stays free
   const TIERS = [185, 285, 385, 485, 585, 685, 785];  // the layers of branches (their edge is 50 px lower)
   const MAX = 25;
 
@@ -158,8 +158,27 @@ const Tree = (() => {
         const score = Math.min(d, c.edge * 2.2 + 60, k ? 1e9 : 200 + r() * 50);
         if (score > bestScore) { bestScore = score; best = c; }
       }
-      out.push({ x: Math.round(best.x), y: Math.round(best.y) });
+      out.push({ x: best.x, y: best.y });
     }
+    // then they push each other away a little, so none is left too close to another
+    const MIN = 118;
+    for (let it = 0; it < 80; it++) {
+      for (const a of out) {
+        let fx = 0, fy = 0;
+        for (const b of out) {
+          if (a === b) continue;
+          const dx = a.x - b.x, dy = (a.y - b.y) * 1.15;
+          const d = Math.hypot(dx, dy) || 1;
+          const want = Math.abs(dx) < 55 ? MIN * 1.35 : MIN;   // one under the other: further apart
+          if (d < want) { fx += (dx / d) * (want - d); fy += (dy / d) * (want - d); }
+        }
+        a.x += fx * 0.12;
+        a.y = Math.max(175, Math.min(805, a.y + fy * 0.12));
+        const room = halfWidth(a.y) - 50;
+        a.x = Math.max(CX - room, Math.min(CX + room, a.x));
+      }
+    }
+    out.forEach((o) => { o.x = Math.round(o.x); o.y = Math.round(o.y); });
     out.sort((a, b) => a.y - b.y || a.x - b.x);
     // all the shapes, mixed (a few more candies, they are the easiest to read)
     const kinds = shuffle(out.map((_, i) => KINDS[i % KINDS.length]), r);
