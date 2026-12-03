@@ -3,39 +3,20 @@
    from the star (y ≈ 10) down to the floor (y = 860), almost as wide as the screen.
    Every day has an ornament: a glass ball, drop, star, bell, oval or heart,
    or a candy in a twisted wrapper (salon/bomboană), with the number of the day on it.
-   Where the ornaments hang, their kind and colour are the same every time for
-   the same number of days (a seeded random), so the tree looks the same each morning. */
+   The ornaments are scattered over the tree, not in rows. Where they hang,
+   their kind and colour are the same every time for the same number of days
+   (a seeded random), so the tree looks the same each morning. */
 
 const Tree = (() => {
   const CX = 800;
   const TOP = 92;         // where the outline of the tree starts (the star is above it)
   const BASE = 850;
   const HALF = 640;       // half of the width at the base: the tree fills the screen
-  /* The ornaments hang on staggered rows: every row is moved sideways by a
-     different amount (0.38 of a step more than the row above), so no ornament
-     hangs under another one, neither on the next row nor further down. */
-  const ROWS = [185, 285, 385, 485, 585, 685, 785];
-  const TIERS = ROWS;                            // a layer of branches for every row (its edge is 50 px lower)
-  const STEP = 150;                              // between two ornaments on the same row
-  const CAPS = ROWS.map((y, i) => spots(i).length);   // 37 places: room to spare, so the ornaments are not crowded
+  const TIERS = [185, 285, 385, 485, 585, 685, 785];  // the layers of branches (their edge is 50 px lower)
   const MAX = 25;
 
   function halfWidth(y) { return (HALF * (y - TOP)) / (BASE - TOP); }
 
-  /* the places on row i, the ones nearest the trunk first */
-  function spots(i) {
-    const hw = halfWidth(ROWS[i]);
-    let shift = ((i * 0.38) % 1) * STEP;
-    if (shift > STEP / 2) shift -= STEP;
-    const out = [];
-    for (let m = -6; m <= 6; m++) {
-      const dx = m * STEP + shift;
-      if (Math.abs(dx) + 42 <= hw + 24) out.push(dx);
-    }
-    return out.sort((a, b) => Math.abs(a) - Math.abs(b));
-  }
-
-  
   /* a small seeded random generator (mulberry32) */
   function rng(seed) {
     let a = seed >>> 0;
@@ -56,8 +37,6 @@ const Tree = (() => {
   }
 
   /* ================= the tree ================= */
-
-  const BULBS = ['#ff4d4d', '#ffd23f', '#4dd97a', '#4db8ff', '#ff8adf'];
 
   function tierPath(i) {
     const b = TIERS[i] + 50 - (i === TIERS.length - 1 ? 10 : 0);
@@ -91,7 +70,6 @@ const Tree = (() => {
       </linearGradient>
       <radialGradient id="starGlow"><stop offset="0" stop-color="#fff6a8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6a8" stop-opacity="0"/></radialGradient>
       <linearGradient id="starFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset="1" stop-color="#ffb400"/></linearGradient>
-      <filter id="bulbGlow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter>
     </defs>`;
 
     // shadow on the floor, trunk
@@ -103,22 +81,6 @@ const Tree = (() => {
       const t = tierPath(i);
       s += `<path d="${t.d}" fill="url(#tg)" stroke="#0f4a22" stroke-width="4" stroke-linejoin="round"/>`;
       s += `<path d="${t.d}" fill="url(#tshade)"/>`;
-      // a string of lights across the tier, drooping, every other one the other way
-      if (i > 0) {
-        const y0 = t.b - 70, x0 = CX - t.W * 0.8, x1 = CX + t.W * 0.8;
-        const dip = i % 2 ? 46 : 36;
-        const yL = i % 2 ? y0 : y0 + 20, yR = i % 2 ? y0 + 20 : y0;
-        const at = (u) => [x0 + (x1 - x0) * u, yL + (yR - yL) * u + dip * 4 * u * (1 - u)];
-        let pts = '';
-        for (let u = 0; u <= 1.001; u += 0.05) pts += at(u).map((v) => v.toFixed(1)).join(',') + ' ';
-        s += `<polyline points="${pts}" fill="none" stroke="#0b3a1a" stroke-width="3"/>`;
-        const count = Math.round((x1 - x0) / 46);
-        for (let k = 0; k <= count; k++) {
-          const [x, y] = at(k / count);
-          const c = BULBS[(k + i) % BULBS.length];
-          s += `<g class="bulb d${(k + i) % 4}"><circle cx="${x.toFixed(1)}" cy="${(y + 7).toFixed(1)}" r="11" fill="${c}" filter="url(#bulbGlow)"/><circle cx="${x.toFixed(1)}" cy="${(y + 7).toFixed(1)}" r="7" fill="${c}"/></g>`;
-        }
-      }
     }
 
     // the star on top
@@ -170,37 +132,35 @@ const Tree = (() => {
   function slots(n, order = 'mixed') {
     n = Math.max(1, Math.min(MAX, n));
     const r = rng(n * 7919 + 1224);
-    // fill the rows evenly, the lower (wider) rows first
-    const counts = CAPS.map(() => 0);
-    for (let k = 0; k < n; k++) {
-      let best = -1;
-      for (let i = ROWS.length - 1; i >= 0; i--) {
-        if (counts[i] >= CAPS[i]) continue;
-        if (best < 0 || counts[i] / CAPS[i] < counts[best] / CAPS[best]) best = i;
-      }
-      counts[best]++;
+    /* Scattered, not in rows: many random points inside the tree, then, one by one,
+       the point farthest from the ornaments already chosen and from the edge of
+       the tree ("best candidate"). Two ornaments almost one under the other count
+       as closer than they are, so the eye does not find columns or rows. */
+    const cands = [];
+    while (cands.length < 900) {
+      const y = 170 + r() * 640;
+      const room = halfWidth(y) - 52;
+      if (room < 0) continue;
+      cands.push({ x: CX + (r() * 2 - 1) * room, y });
     }
+    cands.forEach((c) => (c.edge = halfWidth(c.y) - 52 - Math.abs(c.x - CX)));
+    const near = (a, b) => {
+      const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y);
+      const lined = dx < 55 ? 0.55 : dy < 30 ? 0.7 : 1;   // same column or same row: keep further apart
+      return Math.hypot(dx, dy * 1.15) * lined;
+    };
     const out = [];
-    ROWS.forEach((y, i) => {
-      const k = counts[i];
-      if (!k) return;
-      // the k places nearest the trunk; when two are as near, a random one of them
-      const all = spots(i);
-      const chosen = [];
-      let j = 0;
-      while (chosen.length < k) {
-        const group = all.filter((dx) => Math.abs(Math.abs(dx) - Math.abs(all[j])) < 1);
-        const need = k - chosen.length;
-        chosen.push(...(group.length <= need ? group : shuffle(group.slice(), r).slice(0, need)));
-        j += group.length;
+    for (let k = 0; k < n; k++) {
+      let best = null, bestScore = -1;
+      for (const c of cands) {
+        let d = 1e9;
+        for (const o of out) d = Math.min(d, near(c, o));
+        const score = Math.min(d, c.edge * 2.2 + 60, k ? 1e9 : 200 + r() * 50);
+        if (score > bestScore) { bestScore = score; best = c; }
       }
-      chosen.sort((a, b) => a - b).forEach((dx) => {
-        out.push({
-          x: Math.round(CX + dx + (r() - 0.5) * 8),
-          y: Math.round(y + (r() - 0.5) * 10),
-        });
-      });
-    });
+      out.push({ x: Math.round(best.x), y: Math.round(best.y) });
+    }
+    out.sort((a, b) => a.y - b.y || a.x - b.x);
     // all the shapes, mixed (a few more candies, they are the easiest to read)
     const kinds = shuffle(out.map((_, i) => KINDS[i % KINDS.length]), r);
     let last = -1;
