@@ -56,13 +56,13 @@ button:focus-visible { outline: 5px solid #4aa3df; outline-offset: 4px; }
     linear-gradient(#b3343f, #8a1f2c);
 }
 
-/* wooden floor: its top edge is at stage y = 770 */
+/* wooden floor: its top edge is at stage y = 860 */
 .floor {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  top: calc(var(--oy) + 770px * var(--s));
+  top: calc(var(--oy) + 860px * var(--s));
   background:
     linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) calc(8px * var(--s))),
     repeating-linear-gradient(90deg, rgba(90, 45, 10, .14) 0 calc(3px * var(--s)), transparent 0 calc(140px * var(--s))),
@@ -111,106 +111,6 @@ button:focus-visible { outline: 5px solid #4aa3df; outline-offset: 4px; }
 .sign-big { display: block; font: 800 64px/1 var(--ui); color: #d62839; text-shadow: 0 3px 0 #ffd23f; margin: 4px 0; }
 .sign-bubu { display: block; font: 800 38px/1 var(--ui); color: #e07800; }
 @keyframes signSwing { from { transform: rotate(-4deg); } to { transform: rotate(-1deg); } }
-
-/* ---------- window: snowy night ---------- */
-.window {
-  position: absolute;
-  left: 70px;
-  top: 300px;
-  width: 300px;
-  height: 250px;
-  border-radius: 14px;
-  border: 16px solid #fff;
-  box-shadow: 0 8px 0 rgba(60, 10, 20, .3), inset 0 0 0 4px #f1dcc0;
-}
-.sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: linear-gradient(#10224d, #2a4c8c);
-}
-.moon {
-  position: absolute; left: 180px; top: 24px; width: 60px; height: 60px; border-radius: 50%;
-  background: #fff6cf; box-shadow: 0 0 30px rgba(255, 246, 207, .8); overflow: hidden;
-}
-.moon::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #142a58; transform: translate(14px, -8px); }
-.hill { position: absolute; border-radius: 50%; }
-.hill.h1 { left: -60px; top: 150px; width: 260px; height: 140px; background: #eef5fd; }
-.hill.h2 { left: 110px; top: 165px; width: 260px; height: 140px; background: #d9e7f6; }
-.pine { position: absolute; width: 0; height: 0; border: 22px solid transparent; border-bottom: 56px solid #1f6b3a; border-top: 0; }
-.pine.p1 { left: 40px; top: 108px; }
-.pine.p2 { left: 196px; top: 128px; transform: scale(.8); }
-.stars {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 12% 18%, #fff 1.5px, transparent 2.5px),
-    radial-gradient(circle at 30% 40%, #fff 1px, transparent 2px),
-    radial-gradient(circle at 45% 12%, #fff 2px, transparent 3px),
-    radial-gradient(circle at 62% 35%, #fff 1px, transparent 2px),
-    radial-gradient(circle at 92% 50%, #fff 1.5px, transparent 2.5px),
-    radial-gradient(circle at 20% 55%, #fff 1px, transparent 2px);
-  animation: twinkle 2.6s ease-in-out infinite alternate;
-}
-.snow {
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle, #fff 2.5px, transparent 3.5px),
-    radial-gradient(circle, rgba(255, 255, 255, .8) 1.6px, transparent 2.6px);
-  background-size: 60px 60px, 40px 40px;
-  animation: snowfall 7s linear infinite;
-}
-@keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
-@keyframes snowfall { from { background-position: 0 0, 20px 10px; } to { background-position: 120px 360px, 140px 370px; } }
-.window-cross::before, .window-cross::after { content: ''; position: absolute; background: #fff; }
-.window-cross::before { left: 50%; top: 0; bottom: 0; width: 12px; margin-left: -6px; }
-.window-cross::after { top: 50%; left: 0; right: 0; height: 12px; margin-top: -6px; }
-.window .sill {
-  position: absolute; left: -36px; right: -36px; bottom: -40px; height: 24px; border-radius: 8px;
-  background: #fff; box-shadow: 0 6px 0 rgba(60, 10, 20, .25);
-}
-
-/* ---------- fireplace with stockings (right) ---------- */
-.fireplace { position: absolute; left: 1230px; top: 470px; width: 330px; height: 300px; }
-.fireplace > * { position: absolute; }
-.fp-body {
-  left: 0; top: 40px; width: 330px; height: 260px; border-radius: 10px 10px 0 0;
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, .08) 0 2px, transparent 2px) 0 0 / 60px 30px,
-    linear-gradient(rgba(0, 0, 0, .08) 0 2px, transparent 2px) 0 0 / 60px 30px,
-    #e9d6bf;
-  box-shadow: inset 0 0 0 6px #d9bf9f;
-}
-.fp-mantel { left: -20px; top: 22px; width: 370px; height: 34px; border-radius: 10px; background: linear-gradient(#a8692f, #7d4a1e); box-shadow: 0 6px 0 rgba(60, 10, 20, .3); }
-.fp-hole { left: 60px; top: 120px; width: 210px; height: 180px; border-radius: 105px 105px 0 0; background: radial-gradient(ellipse at 50% 100%, #5a1f0a, #1d0d08 70%); overflow: hidden; }
-.flame {
-  position: absolute; bottom: 18px; width: 60px; height: 90px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(ellipse at 50% 80%, #fff4a0, #ffb400 45%, #ff5a1f 75%, transparent 78%);
-  transform-origin: 50% 100%;
-  animation: flicker .5s ease-in-out infinite alternate;
-}
-.flame.f1 { left: 45px; }
-.flame.f2 { left: 80px; height: 120px; animation-delay: -.25s; }
-.flame.f3 { left: 112px; animation-delay: -.12s; }
-.logs { position: absolute; left: 30px; bottom: 6px; width: 150px; height: 22px; border-radius: 11px; background: #7d4a1e; box-shadow: 0 -12px 0 -2px #5e3613; }
-@keyframes flicker { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(.88, 1.12) rotate(3deg); } }
-.stocking { top: 44px; width: 70px; height: 110px; transform-origin: 50% 0; animation: sway 3s ease-in-out infinite alternate; }
-.stocking.k1 { left: 40px; }
-.stocking.k2 { left: 220px; animation-delay: -1.5s; }
-.stocking svg { width: 100%; height: 100%; overflow: visible; }
-@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-.candle { top: -36px; width: 22px; height: 58px; border-radius: 5px; background: linear-gradient(90deg, #fff, #ffe6ea); box-shadow: inset 0 -8px 0 #f6c3cf; }
-.candle::before {
-  content: ''; position: absolute; left: 5px; top: -24px; width: 12px; height: 22px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(ellipse at 50% 70%, #fff6b0, #ffb400 60%, transparent 65%);
-  animation: flicker .6s ease-in-out infinite alternate;
-}
-.candle.c1 { left: 120px; }
-.candle.c2 { left: 160px; height: 48px; top: -26px; }
-.candle.c2::before { animation-delay: -.3s; }
 
 /* ---------- how many days were opened ---------- */
 .counter {
@@ -319,12 +219,12 @@ button:focus-visible { outline: 5px solid #4aa3df; outline-offset: 4px; }
   pointer-events: none;
 }
 
-/* ---------- the hint under the tree ---------- */
+/* ---------- a short message over the bottom of the tree (hidden when there is nothing to say) ---------- */
 .hint {
   position: absolute;
-  left: 400px;
-  top: 800px;
-  width: 800px;
+  left: 500px;
+  top: 790px;
+  width: 600px;
   height: 80px;
   z-index: 8;
   display: flex;

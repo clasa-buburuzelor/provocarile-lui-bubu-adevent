@@ -1,6 +1,6 @@
 /* Calendarul de Advent al lui Bubu — the Christmas tree and its ornaments.
    Everything is drawn in stage pixels (1600×900): the tree stands in the middle,
-   from the star (y ≈ 70) down to the floor (y = 770).
+   from the star (y ≈ 10) down to the floor (y = 860), almost as wide as the screen.
    Every day has an ornament: a glass ball (globe) or a candy in a twisted
    wrapper (salon/bomboană), with the number of the day on it.
    Where the ornaments hang, their kind and colour are the same every time for
@@ -8,16 +8,16 @@
 
 const Tree = (() => {
   const CX = 800;
-  const TOP = 100;        // where the outline of the tree starts (the star is above it)
-  const BASE = 760;
-  const HALF = 430;       // half of the width at the base
-  const TIERS = [215, 315, 415, 515, 615, 715];  // the layers of branches (their lower edge is 45 px lower)
+  const TOP = 92;         // where the outline of the tree starts (the star is above it)
+  const BASE = 850;
+  const HALF = 640;       // half of the width at the base: the tree fills the screen
   /* The ornaments hang on staggered rows: every row is moved sideways by a
      different amount (0.38 of a step more than the row above), so no ornament
      hangs under another one, neither on the next row nor further down. */
-  const ROWS = [200, 286, 372, 458, 544, 630, 716];
-  const STEP = 118;                              // between two ornaments on the same row
-  const CAPS = ROWS.map((y, i) => spots(i).length);   // 28 places in all
+  const ROWS = [185, 285, 385, 485, 585, 685, 785];
+  const TIERS = ROWS;                            // a layer of branches for every row (its edge is 50 px lower)
+  const STEP = 150;                              // between two ornaments on the same row
+  const CAPS = ROWS.map((y, i) => spots(i).length);   // 37 places: room to spare, so the ornaments are not crowded
   const MAX = 25;
 
   function halfWidth(y) { return (HALF * (y - TOP)) / (BASE - TOP); }
@@ -60,7 +60,7 @@ const Tree = (() => {
   const BULBS = ['#ff4d4d', '#ffd23f', '#4dd97a', '#4db8ff', '#ff8adf'];
 
   function tierPath(i) {
-    const b = TIERS[i] + 45 - (i === TIERS.length - 1 ? 10 : 0);
+    const b = TIERS[i] + 50 - (i === TIERS.length - 1 ? 10 : 0);
     const W = halfWidth(b) + 34;
     const n = Math.max(3, Math.round((2 * W) / 72));
     let d;
@@ -95,8 +95,8 @@ const Tree = (() => {
     </defs>`;
 
     // shadow on the floor, trunk
-    s += `<ellipse cx="${CX}" cy="790" rx="470" ry="26" fill="#3d1a08" opacity=".35"/>`;
-    s += `<rect x="${CX - 42}" y="720" width="84" height="76" rx="8" fill="#7d4a1e"/><rect x="${CX - 42}" y="720" width="30" height="76" rx="8" fill="#9a5f2a"/>`;
+    s += `<ellipse cx="${CX}" cy="866" rx="680" ry="22" fill="#3d1a08" opacity=".35"/>`;
+    s += `<rect x="${CX - 42}" y="810" width="84" height="60" rx="8" fill="#7d4a1e"/><rect x="${CX - 42}" y="810" width="30" height="60" rx="8" fill="#9a5f2a"/>`;
 
     // the tiers, from the bottom up (each one covers the top of the one below)
     for (let i = TIERS.length - 1; i >= 0; i--) {
@@ -124,31 +124,14 @@ const Tree = (() => {
     // the star on top
     let star = '';
     for (let k = 0; k < 10; k++) {
-      const r = k % 2 ? 26 : 60;
+      const r = k % 2 ? 22 : 50;
       const a = (k * Math.PI) / 5 - Math.PI / 2;
-      star += `${(CX + Math.cos(a) * r).toFixed(1)},${(64 + Math.sin(a) * r).toFixed(1)} `;
+      star += `${(CX + Math.cos(a) * r).toFixed(1)},${(54 + Math.sin(a) * r).toFixed(1)} `;
     }
-    s += `<circle class="star-glow" cx="${CX}" cy="64" r="110" fill="url(#starGlow)"/>`;
+    s += `<circle class="star-glow" cx="${CX}" cy="54" r="100" fill="url(#starGlow)"/>`;
     s += `<polygon class="top-star" points="${star}" fill="url(#starFill)" stroke="#e08a00" stroke-width="5" stroke-linejoin="round"/>`;
 
-    // gifts under the tree
-    s += gift(540, 712, 120, 84, '#d62839', '#ffd23f');
-    s += gift(668, 742, 92, 56, '#3a86ff', '#ffffff');
-    s += gift(858, 738, 104, 60, '#2fb36b', '#ff4d6d');
-    s += gift(966, 700, 124, 96, '#ffb703', '#d62839');
     svg.innerHTML = s;
-  }
-
-  function gift(x, y, w, h, c, r) {
-    const cx = x + w / 2;
-    return `<g>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
-      <rect x="${x}" y="${y}" width="${w}" height="14" rx="5" fill="#fff" opacity=".18"/>
-      <rect x="${cx - 8}" y="${y}" width="16" height="${h}" fill="${r}"/>
-      <ellipse cx="${cx - 18}" cy="${y - 8}" rx="20" ry="11" fill="none" stroke="${r}" stroke-width="7" transform="rotate(-20 ${cx - 18} ${y - 8})"/>
-      <ellipse cx="${cx + 18}" cy="${y - 8}" rx="20" ry="11" fill="none" stroke="${r}" stroke-width="7" transform="rotate(20 ${cx + 18} ${y - 8})"/>
-      <circle cx="${cx}" cy="${y - 4}" r="8" fill="${r}"/>
-    </g>`;
   }
 
   /* ================= where the ornaments hang ================= */

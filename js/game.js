@@ -56,7 +56,7 @@ const Game = (() => {
 
   const SIZE = 160;                     // Bubu's picture (square)
   const FEET = 152;                     // from the top of the picture to Bubu's feet
-  const HOME = { x: 170, y: 608 };      // Bubu on the floor, left of the tree (top-left corner)
+  const HOME = { x: 0, y: 706 };        // Bubu on the floor, left of the tree (top-left corner)
   const BALL = { x: 800, y: 454 };      // centre of the big ornament (#bigOrn)
   const PACKET = { x: 490, y: 615 };    // centre of the folded ticket inside #paperFly (stage coords)
   const PAPER_C = { x: 800, y: 440 };   // centre of the opened ticket
@@ -225,10 +225,9 @@ const Game = (() => {
 
   const slotOf = (day) => slots.find((s) => s.day === day);
 
-  /* ================= the hint under the tree ================= */
+  /* ================= a short message, only when needed ================= */
 
   const EMPTY_DAY = 'Azi nu este nicio provocare: Bubu vă trimite o îmbrățișare!';
-  const HINT = 'Alege o zi și apasă pe globul ei!';
   function setHint(html, { warn = false, ms = 0 } = {}) {
     clearTimeout(hintTimer);
     hint.innerHTML = html;
@@ -236,7 +235,12 @@ const Game = (() => {
     hint.classList.remove('pop');
     void hint.offsetWidth;
     hint.classList.add('pop');
-    if (ms) hintTimer = setTimeout(() => setHint(HINT), ms);
+    hint.classList.remove('away');
+    if (ms) hintTimer = setTimeout(hideHint, ms);
+  }
+  function hideHint() {
+    clearTimeout(hintTimer);
+    hint.classList.add('away');
   }
 
   /* ================= what is written on the ticket ================= */
@@ -431,7 +435,7 @@ const Game = (() => {
     ornBox.classList.remove('live');
     if (idleAnim) await idleAnim;
     Sound.click();
-    hint.classList.add('away');
+    hideHint();
     const line = (items[s.day - 1] || '').replace(/^\|$/, '');
     current = { day: s.day, slot: s, ...parseLine(line || EMPTY_DAY) };
     const colors = pick(PAPERS);
@@ -640,8 +644,6 @@ const Game = (() => {
     if (happyRunning) await waitFor(() => !happyRunning);
     await wait(250);
     if (slots.every((x) => opened.has(x.day))) allOpened();
-    hint.classList.remove('away');
-    setHint(HINT);
     ornBox.classList.add('live');
     state = 'idle';
   }
@@ -674,7 +676,7 @@ const Game = (() => {
     const s = slotOf(+typed);
     if (s) s.el.classList.add('aim');
     setHint(`Ziua <b>${typed}</b>? Apăsați Enter`);
-    typedTimer = setTimeout(() => { clearTyped(); setHint(HINT); }, 6000);
+    typedTimer = setTimeout(() => { clearTyped(); hideHint(); }, 6000);
   }
 
   /* ================= Bubu while waiting ================= */
@@ -705,12 +707,11 @@ const Game = (() => {
     bravoBtn.hidden = true;
     closeBtn.hidden = true;
     clearTyped();
-    setHint(HINT);
+    hideHint();
     if (!entered) {
       entered = true;
       enter();
     } else {
-      hint.classList.remove('away');
       ornBox.classList.add('live');
       state = 'idle';
     }
@@ -719,13 +720,11 @@ const Game = (() => {
   /* Bubu hops in from the left */
   async function enter() {
     state = 'busy';
-    hint.classList.add('away');
     setBubu(-260, HOME.y);
     await wait(350);
     await hop(-40, HOME.y, { h: 110, dur: 480, pitch: 0.95 });
     await hop(HOME.x, HOME.y, { h: 110, dur: 480, pitch: 1.05 });
     await wiggle(2, 10, 600);
-    hint.classList.remove('away');
     ornBox.classList.add('live');
     state = 'idle';
   }
@@ -749,7 +748,7 @@ const Game = (() => {
       }
     } else if (e.key === 'Escape' && typed) {
       clearTyped();
-      setHint(HINT);
+      hideHint();
     } else if (e.key === 'b' || e.key === 'B') {
       bravo();
     } else if (e.key === 'r' || e.key === 'R') {
