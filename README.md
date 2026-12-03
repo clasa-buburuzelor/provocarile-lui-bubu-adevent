@@ -1,6 +1,6 @@
 # Calendarul de Advent al lui Bubu
 
-Calendar de Advent pentru clasele pregătitoare – a IV-a, făcut pentru calculator, tabla inteligentă și videoproiector. Pe ecran este un brad de Crăciun mare, cu câte un ornament pentru fiecare zi: glob, bomboană (salon), lacrimă, stea, clopoțel, oval sau inimă, cu numărul zilei pe el. **Jocul nu vine cu niciun conținut**: provocările le scrie învățătoarea, câte una pentru fiecare zi. Este fratele jocului „Provocările lui Bubu” și se folosește la fel.
+Calendar de Advent pentru clasele pregătitoare – a IV-a, făcut pentru calculator, tabla inteligentă și videoproiector. Pe ecran este un brad de Crăciun mare, într-o cameră cu fereastră și șemineu, cu câte un ornament pentru fiecare zi: glob, bomboană (salon), lacrimă, stea, clopoțel, oval sau inimă, cu numărul zilei pe el. **Jocul nu vine cu niciun conținut**: provocările le scrie învățătoarea, câte una pentru fiecare zi. Este fratele jocului „Provocările lui Bubu” și se folosește la fel.
 
 Un copil alege ziua și apasă pe ornamentul ei, iar Bubu:
 
@@ -60,6 +60,6 @@ js/setup.js        ecranul învățătoarei
 assets/            poza lui Bubu și iconița
 ```
 
-Ornamentele atârnă pe 7 rânduri decalate, ca să nu stea niciunul exact sub altul. Locul, forma și culoarea fiecăruia depind doar de numărul de zile, așa că bradul arată la fel de la o zi la alta. Formele noi se adaugă în `SHAPES` și `KINDS` din `js/tree.js`.
+Ornamentele sunt împrăștiate pe brad, nu pe rânduri: fiecare se pune cât mai departe de celelalte și de marginea bradului, iar două ornamente aproape unul sub altul (sau pe același rând) se țin și mai departe. Locul, forma și culoarea fiecăruia depind doar de numărul de zile, așa că bradul arată la fel de la o zi la alta. Formele noi se adaugă în `SHAPES` și `KINDS` din `js/tree.js`.
 
 Fonturile vin de la Google Fonts (Andika, Playwrite RO, Baloo 2). Fără internet, jocul merge cu fonturile calculatorului.
