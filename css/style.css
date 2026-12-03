@@ -309,8 +309,9 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  display: grid;
-  place-items: center;
+  display: flex;               /* not a grid: the card must take the screen's height, not the list's */
+  align-items: center;
+  justify-content: center;
   padding: 1.5vh 2vw 2.2vh;
   background: rgba(255, 236, 200, .75);
   backdrop-filter: blur(6px);
@@ -458,6 +459,11 @@ textarea {
 /* low screens (a laptop with the browser bars): everything a bit smaller */
 @media (max-height: 700px) {
   .setup-card { gap: 8px; }
+  .setup-sub { font-size: 15px; }
+  .setup-bubu { width: 56px; height: 56px; }
+  .setup-title { font-size: 32px; }
+  .editor { font-size: 21px; }
+  .opt-col { gap: 6px; }
   .opt { gap: 3px; border-width: 2px; }
   .opt-title { font-size: 17px; }
   .opt input[type="text"] { font-size: 18px; padding: 3px 10px; }
